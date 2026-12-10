@@ -103,9 +103,19 @@ __attribute__((noreturn)) static void crash_diag_stop(void) {
     NVIC_SystemReset();
 }
 
-static void crash_diag_save_and_print(const emblib_crash_record_t *data) {
+/**
+ * Seconds since boot for the crash record. The default knows no clock and
+ * returns 0; crash_diag_freertos.c overrides it with the RTOS tick count.
+ */
+__attribute__((weak)) uint32_t crash_diag_uptime_s(void) {
+    return 0;
+}
+
+static void crash_diag_save_and_print(emblib_crash_record_t *data) {
     char report[CRASH_DIAG_REPORT_LEN];
     string_builder_t sb;
+
+    data->uptime_s = crash_diag_uptime_s();
 
     const bool saved = emblib_crash_record_save(&crash_record, data);
 

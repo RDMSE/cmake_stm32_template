@@ -8,6 +8,15 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
+/*
+ * The tick count is a 32-bit variable on Cortex-M (portTICK_TYPE_IS_ATOMIC), so
+ * xTaskGetTickCount() is a plain read with no critical section, safe inside a
+ * fault. Before the scheduler starts it is 0.
+ */
+uint32_t crash_diag_uptime_s(void) {
+    return (uint32_t) (xTaskGetTickCount() / configTICK_RATE_HZ);
+}
+
 #if (configCHECK_FOR_STACK_OVERFLOW > 0)
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName) {
     (void) xTask;

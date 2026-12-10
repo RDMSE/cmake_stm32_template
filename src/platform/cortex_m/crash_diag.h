@@ -44,6 +44,13 @@ bool crash_diag_report_previous(void);
  */
 __attribute__((noreturn)) void crash_diag_panic(emblib_crash_reason_t reason, const char *msg);
 
+/**
+ * @brief Seconds since boot, stored in the crash record. Weak: returns 0 unless
+ *        the platform overrides it (crash_diag_freertos.c does). Runs inside the
+ *        fault handler, so it must not block, allocate or take a lock.
+ */
+uint32_t crash_diag_uptime_s(void);
+
 #ifdef __cplusplus
 }
 #endif
